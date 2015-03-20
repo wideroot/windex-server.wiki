@@ -10,7 +10,7 @@ Additionally, they can associate a `filename`, a `resource identifier`, a `times
 
 
 ## What is it for?
-The main purpose is just build a index of file identifiers and track their lifetime (a cyber graveyard/certificate of birth).
+The main purpose is building a index of file identifiers and track their lifetime (a cyber graveyard/certificate of birth).
 
 Anything is a file: a url is a file, a response of a server to some url is a file, even if different requests produce different responses.
 What'd be the system useful is build an ontology of such files.
