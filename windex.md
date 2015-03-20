@@ -104,4 +104,4 @@ If the main file identifier function is `h` we need an additional file identifie
 
 One could define `h'`, for any hash function `h`, as the state of calculating `h`, at an stage s (where s depends on the size file). It's not secure, but you don't need additional computations, and it's not expensive to verify.
 
-[1] Is there a secure cryptography way to do so...?
+[1] Is there a secure cryptography cheap way to do so...? If I'm not missing something, given a secure hash function `f` performing `x` rounds, defining `h` as `f(2*x)` and `h'` ad `f(x)` would be ok.
