@@ -32,9 +32,61 @@ The config of an `index` is constant (otherwise changing the config of an `index
 
 In `windex-server/models/tables.rb` the field `from_index_id` points to the previous config, if exists, and `root_index_id` to the first one.
 
-### wix example
+### wix
+`wix` is a `windex-client` that works quite similar to `git`.
+```
+$ wix init --user test --name test --display-name test
+Created sub local index at `/home/aleixfdz/dev/wideroot/wix'.
+$ touch file
+$ wix add file
+$ echo . >> file
+$ wix add file
+$ wix status
+Files to be committed:
 
+    added:    ./file   #2
+    notify:   ./file   #1
 
+Files not staged for commit:
+Untracked files:
+
+    ./Rakefile
+    ./wix.gemspec
+    ./file2
+    ./Gemfile.lock
+    ./README.md
+    ./test.sh
+    ./bin/wix
+    ./Gemfile
+    ./lib/wix.rb
+    ./lib/wix/version.rb
+    ./lib/wix/functions.rb
+    ./lib/wix/tables.rb
+    ./lib/wix/models.rb
+    ./lib/wix/config.rb
+
+$ wix commit -m "First commit"
+$ wix -v push -p 4567
+Pushing sub local index test/test ...
+Enter password: 
+Pushed sub local index test/test
+$ wix -v debug r1
+2015-03-20 14:52:32 +0100 r1
+First commit
+
+./file
+  a #2
+      mtime    2015-03-20 15:52:24 +0100
+      ctime    2015-03-20 15:52:24 +0100
+      size     2
+      sha2_512 dd4f520768dafe6990081e74c73c7adff8bdde7f831aa9ea6b8de15d3ed53c7b04eaf15cb332f4ff3b55966b75612bd5c2dd5ca62139eee58470a7f5d59bb62f
+  ra #1
+      mtime    2015-03-20 15:52:12 +0100
+      ctime    2015-03-20 15:52:12 +0100
+      size     0
+      sha2_512 cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e
+```
+Note that added files are always notified (even if are deleted afterwards). A file is identify by its content, no by its path.
 
 ## FAQ
 
@@ -45,9 +97,11 @@ The server does not provide a way to retrieve the files. However, users can asso
 ## TODO
 
 ### Require an additionally identifier
-In the prototype a file can be notified if you know the file identifier, which is public. A user, then, could notify any file. It'd be desirable that only the users that have seen such file could notify them.
-If the main file identifier function is `h` we need an additional file identifier `h'` and function `f`, such that given a message `m`, `h(m) = x`, `h'(m) = x'` then `f(x') = x`. Given `x` finding a `x'` should be _hard enough_. 
+In the prototype, a file can be notified knowing only the file identifier, which is public. A user, then, do not need to own the file (or know someone who owns the file) in order to add it to one of your indices.
+Maybe, it'd be desirable that only the users that have seen such file could notify them.
 
-[1]. If `h` is `<size, sha2-512>` a solution not requiring additional computations, is define `h'` as the state of the blocks of calculating `sha2-512` for the file, at some stage (depending of the size).
+If the main file identifier function is `h` we need an additional file identifier `h'` and function `f`, such that given a message `m`, and let `x = h(m)`, `x = h'(m)'` then exists a `f` such that `f(x') = x` and given `x` finding a `x'` should be _hard enough_. [1]
+
+One could define `h'`, for any hash function `h`, as the state of calculating `h`, at an stage s (where s depends on the size file). It's not secure, but you don't need additional computations, and it's not expensive to verify.
 
 [1] Is there a secure cryptography way to do so...?
